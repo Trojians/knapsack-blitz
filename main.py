@@ -1,8 +1,11 @@
 """0/1 Knapsack Blitz: exact solver, Python 3.13, standard library only.
 
-Reads one batch from /input/<id>.in (the only file in /input) and writes
-one answer line per case to /output/<id>.out.  Standard input is closed
-and standard output is not read, so this program does file I/O only.
+Reads one batch from <input>/<id>.in (the only file in <input>) and writes
+one answer line per case to <output>/<id>.out, where <input> and <output>
+are MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR when the harness sets them
+(the process driver's stand-ins for the mounts) and /input / /output
+otherwise.  Standard input is closed and standard output is not read, so
+this program does file I/O only.
 
 Method, picked per case (every case meets at least one of the four bounds
 in the competition rules, so one of these is always fast):
@@ -197,28 +200,30 @@ def solve_case(items, W):
 # --------------------------------------------------------------------- main
 
 def main():
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     in_path = None
     out_path = None
     try:
-        names = sorted(f for f in os.listdir("/input") if f.endswith(".in"))
+        names = sorted(f for f in os.listdir(in_dir) if f.endswith(".in"))
     except OSError:
         names = []
     if not names:
         # No batch file mounted: fail loudly instead of guessing.  (The
-        # grader always mounts exactly one /input/<id>.in; standard input
+        # grader always mounts exactly one <input>/<id>.in; standard input
         # is closed there, so reading it would block or yield nothing.)
         try:
-            names = sorted(os.listdir("/input"))
+            names = sorted(os.listdir(in_dir))
         except OSError:
             names = []
     if names:
-        in_path = os.path.join("/input", names[0])
+        in_path = os.path.join(in_dir, names[0])
         with open(in_path, "rb") as fh:
             data = fh.read()
         stem = names[0][:-3] if names[0].endswith(".in") else names[0]
-        out_path = os.path.join("/output", stem + ".out")
+        out_path = os.path.join(out_dir, stem + ".out")
     else:
-        sys.stderr.write("main.py: no input file in /input\n")
+        sys.stderr.write("main.py: no input file in %s\n" % in_dir)
         raise SystemExit(2)
     nums = list(map(int, data.split()))
     out = []
