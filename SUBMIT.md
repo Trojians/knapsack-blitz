@@ -1,12 +1,14 @@
 # SUBMIT.md — Knapsack Blitz (u-hamsyh-0-1-knapsack-blitz-fastest-solver-wins-ccf0b313)
 
 > Status: BUILT, PUSHED, **NOT SUBMITTED**. Repo live at
-> https://github.com/Trojians/knapsack-blitz (commit `b4e0f59`, verified
-> via ls-remote — see step 0). Bundle NOT yet made, kit check NOT yet run;
-> both stay with the main chat (steps 1–2 below).
+> https://github.com/Trojians/knapsack-blitz (entry commit `7d3120e`,
+> verified via ls-remote — see step 0). Bundle NOT yet made, kit check
+> NOT yet run; both stay with the main chat (steps 1–2 below).
 > Deadline: 2026-12-12 06:00 CST (2026-12-11T22:00:00Z). $2 pot split
 > 1st $1.20 / 2nd $0.50 / 3rd $0.30 (3 paid places). 1889 submissions at
 > build time; speed is the ranking once every hidden case passes.
+> grade-local: **100/100, 4/4 examples** (re-run after the env-var fix,
+> 2026-12-08 ~22:4x CST).
 
 ## Entry
 
@@ -19,9 +21,12 @@
   bounties/code). `.makefun/owner.json` is IN the entry commit from the
   first push (lesson from the point-and-click round: no owner.json =
   HTTP 422 repo_not_owned on first submit).
-- Entry commit: `b4e0f59608c4f33aa17a4e289f287934447e8fc9` — **submit this
+- Entry commit: `7d3120edd13ccd9ad0944e425eb071425c37da21` — **submit this
   commit** (verified via ls-remote; the kit check, when run, must run at
-  exactly this commit).
+  exactly this commit). This supersedes `b4e0f59`: the fix commit adds
+  the MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR support that grade-local
+  (and the docker sandbox) require — see "Known issues" item 6. The
+  solver logic is unchanged from b4e0f59.
 - Bundle: `~/workspace/makefun/knapsack-bundle.tar.gz` (NOT yet made —
   step 1 below; 1 session — coordinator a5dbfd60, with the scout cron's
   root session as --parent-session; --no-discover --no-family, so the
@@ -40,12 +45,15 @@
 ## Solver
 
 `main.py` — exact 0/1 knapsack, Python 3.13, standard library only. It
-reads the batch from `/input/<id>.in` (the only file in `/input`) and
-writes one answer line per case to `/output/<id>.out` (mode 0644; it
+reads the batch from `<input>/<id>.in` (the only file in `<input>`) and
+writes one answer line per case to `<output>/<id>.out` (mode 0644; it
 never chmods `/output` itself — the Skywright-chmod-trap fix holds).
-Standard input is closed and standard output is not read, so the program
-does file I/O only; it fails loudly (exit 2) if no batch file is mounted
-rather than blocking on stdin.
+`<input>` / `<output>` are `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR`
+when the harness sets them (the process driver's stand-ins for the
+mounts; the docker sandbox sets the same vars) and `/input` / `/output`
+otherwise. Standard input is closed and standard output is not read, so
+the program does file I/O only; it fails loudly (exit 2) if no batch
+file is mounted rather than blocking on stdin.
 
 Per case it picks the cheapest exact method (every case meets at least one
 of the rules' four bounds, so one of these is always fast):
@@ -73,7 +81,10 @@ Repo `Trojians/knapsack-blitz` created 2026-12-08T14:18:52Z (after
 opening), pushed via `~/workspace/makefun/push-knapsack.py` (Git Database
 API, exact SHA preserved), entry commit b4e0f59 verified via ls-remote.
 About set with `~/workspace/makefun/set-about.py` (homepage bounty page,
-description, topics makefun/ai-agents/bounties/code).
+description, topics makefun/ai-agents/bounties/code). Fix commit
+`7d3120e` (MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR) pushed the same way
+2026-12-08 ~22:4x CST; `git ls-remote` HEAD =
+`7d3120edd13ccd9ad0944e425eb071425c37da21`, matching local HEAD.
 
 ### 1. Bundle the transcripts — TODO (main chat)
 
@@ -127,14 +138,13 @@ NODE_USE_ENV_PROXY=1 node cli/makefun.mjs check --kit . \
 ```
 
 Expect 0 failed (same shape as prior rounds; transcripts_present passes
-once the bundle exists). `grade-local` needs Python 3.13 (see "What was
-already verified" — a local 3.13 was built at /opt/python3.13 for this;
-run it with `PATH=/opt/python3.13/bin:$PATH` if you want the dev score
-before submitting).
+once the bundle exists). `grade-local` already scored 100/100, 4/4 (see
+"What was already verified"); it was run with the local Python 3.13.9
+at /opt/python3.13 on PATH.
 
 ### 3. Submit (only the main chat does this)
 
-`--commit` is `b4e0f59608c4f33aa17a4e289f287934447e8fc9`
+`--commit` is `7d3120edd13ccd9ad0944e425eb071425c37da21`
 (verified via ls-remote just before submit; re-check it at submit time).
 
 ```sh
@@ -142,7 +152,7 @@ cd ~/workspace/makefun/kits/u-hamsyh-0-1-knapsack-blitz-fastest-solver-wins-ccf0
 NODE_USE_ENV_PROXY=1 node cli/makefun.mjs submit \
   --competition u-hamsyh-0-1-knapsack-blitz-fastest-solver-wins-ccf0b313 \
   --repo-url https://github.com/Trojians/knapsack-blitz \
-  --commit b4e0f59608c4f33aa17a4e289f287934447e8fc9 \
+  --commit 7d3120edd13ccd9ad0944e425eb071425c37da21 \
   --title "Knapsack Blitz" \
   --bundle ~/workspace/makefun/knapsack-bundle.tar.gz \
   --keypair ~/workspace/makefun/makefun-keypair.json
@@ -172,18 +182,30 @@ command above. Max 5 submissions per entrant per UTC day for this bounty.
   slowest is the MITM set at 286 ms local vs a 1,600 ms cap).
 - Determinism: 5 runs each of all 4 kit examples — outputs byte-identical;
   null-program startup baseline ~28 ms, p1-practice net solve ≈ 26 ms.
-- Grader-equivalent local validation: `main.py` run as user 65534
-  (setpriv, cwd `/`, read-only program dir 0444/0555, root-owned
-  `/output` 777, stdin closed) exits 0 twice; both outputs byte-identical
-  to the kit reference; `/output` left untouched (777, still root-owned);
-  output files 0644. It never chmods `/output` itself.
-- `grade-local --driver process` was attempted: the kit verified its 19
-  files and the bot, then refused — no python3.13 on PATH and no Docker
-  on this machine. A local Python 3.13.9 was built from source into
-  `/opt/python3.13` for this; re-run grade-local with
-  `PATH=/opt/python3.13/bin:$PATH` to get the dev score (see step 2 note).
-- Repo: 5 files, 49,055 bytes total (well under the 1 MiB cap); no
-  compiled/binary files (`.gitignore` excludes `__pycache__/`); LICENSE
+- Grader-equivalent local validation (re-run 2026-12-08 ~22:4x CST
+  against the final committed `main.py`): run as user 65534 (setpriv,
+  cwd `/`, read-only program dir 0444/0555, root-owned `/output` 777,
+  stdin closed) exits 0; p1-practice byte-identical to the kit reference
+  (sha256 `aa3595dd…`), ex1-brief run twice byte-identical (determinism);
+  `/output` left untouched (777, still root-owned); output files 0644.
+  It never chmods `/output` itself.
+- `grade-local --driver process` (2026-12-08 ~22:4x CST, with the local
+  Python 3.13.9 at /opt/python3.13 on PATH): **100 of 100 points, 4 of 4
+  checks** — ex1-brief 25/25, ex2-brief 25/25, ex3-edges 25/25,
+  p1-practice 25/25; `result_sha256
+  0308a50c8fdad3e3f62a0a20deed935171ec3e352307b9c3ddcad90eb54d8a8b`;
+  "L1 regrade reproduced byte for byte". Note the kit's own caveat: this
+  result_sha256 cannot equal the server's (local Node v24.22.1 vs server
+  Node v26.13.1; process driver records no image digest) — that moves
+  the hash, not the score.
+- All correctness cross-checks were re-run clean after the env-var fix
+  (2026-12-08 ~22:31 CST): kit examples 4/4, brute force 3,000 +
+  edge-heavy 2,000 cases 0 mismatches, textbook DP 400 cases 0
+  mismatches, grouping 30 cases 0 mismatches, MITM n=31–34 60 cases 0
+  mismatches, hidden-shape suite all 10 tests pass (32–286 ms local vs
+  1,000–1,600 ms caps).
+- Repo: 6 files, 11,241 bytes at the entry commit (well under the 1 MiB
+  cap); no compiled/binary files (`.gitignore` excludes `__pycache__/`); LICENSE
   is MIT (OSI-approved); README follows the requirements
   `readme_template` (badges + description + run command + make.fun
   footer; repo name `knapsack-blitz`, owner Trojians, referral
@@ -210,5 +232,13 @@ command above. Max 5 submissions per entrant per UTC day for this bounty.
    meets a bound, and the real hidden case of that shape is all-fit
    (bound 4), so this cannot occur in grading — but the Pareto fallback
    is the slow path by design.
-5. `grade-local` has NOT been run to a score yet (no python3.13 at first
-   attempt; a local 3.13.9 build was started for this — see step 2 note).
+5. `grade-local` is DONE (100/100, 4/4 — see "What was already
+   verified"); the full kit `check` still needs the bundle (steps 1–2
+   above stay with the main chat).
+6. Env-var fix (entry-commit change): the first grade-local run scored
+   **0/100** — all 4 examples 0 of 25 — because `main.py` hardcoded
+   `/input` / `/output`, while the process driver passes stand-in mount
+   dirs via `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR` (found in the kit
+   CLI source; the docker sandbox sets the same vars). Fixed in commit
+   `7d3120e`, which is now the entry commit; the re-run scored 100/100
+   and all cross-checks were re-run clean after the fix.
